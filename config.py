@@ -35,6 +35,7 @@ class TrainConfig:
     dropout: float = 0.1
     target_sparsity: float = 0.05
     hebbian_lr: float = 1.0
+    gradient_checkpointing: bool = False
 
     # Training
     block_size: int = 512
@@ -111,4 +112,5 @@ class TrainConfig:
             dropout=self.dropout,
             target_sparsity=self.target_sparsity,
             hebbian_lr=self.hebbian_lr,
+            gradient_checkpointing=self.gradient_checkpointing,
         )

@@ -111,6 +111,7 @@ mlp_mult: 128
 dropout: 0.1
 target_sparsity: 0.05
 hebbian_lr: 1.0
+gradient_checkpointing: false
 
 # Training
 block_size: 512
@@ -152,6 +153,21 @@ sample_length: 100
 | `hebbian_lr` | η in the Hebbian update `Δσ = η · outer(v, k)`. |
 | `block_size` | Training sequence length. |
 | `batch_size` | Per-device batch size. |
+
+## VRAM estimates
+
+BDH's per-head latent width `N = mlp_mult * D / n_head` is large by default,
+so activations dominate memory. Use `gradient_checkpointing: true` to cut
+activation memory by roughly `n_layer` (at the cost of ~20-30% slower steps).
+
+| Config | Params | Batch / Seq | dtype | GC | Est. VRAM |
+|--------|--------|-------------|-------|----|-----------|
+| Default (D=256, mlp=128, L=6, B=32, T=512) | ~25 M | 32 / 512 | bf16 | off | ~20 GB |
+| Default (same) | ~25 M | 32 / 512 | bf16 | **on** | **~4 GB** |
+| Medium (D=256, mlp=32, L=6, B=16, T=256) | ~6.5 M | 16 / 256 | bf16 | on | ~1 GB |
+| Small (D=128, mlp=16, L=4, B=8, T=128) | ~1.6 M | 8 / 128 | bf16 | on | ~200 MB |
+
+If VRAM is tight, lower `mlp_mult`, `block_size`, or `batch_size` first.
 
 ## Differences from the official repository
 

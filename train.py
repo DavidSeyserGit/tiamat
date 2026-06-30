@@ -61,6 +61,8 @@ def get_args() -> argparse.Namespace:
     parser.add_argument("--dropout", type=float, default=None)
     parser.add_argument("--target_sparsity", type=float, default=None)
     parser.add_argument("--hebbian_lr", type=float, default=None)
+    parser.add_argument("--gradient_checkpointing", action="store_true",
+                        help="Recompute layer forward passes during backward to save VRAM")
 
     # Training
     parser.add_argument("--block_size", type=int, default=None)
